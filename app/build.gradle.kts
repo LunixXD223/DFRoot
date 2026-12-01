@@ -8,6 +8,15 @@ val signingProps = Properties()
 val signingPropsFile = rootProject.file("signing.properties")
 if (signingPropsFile.exists()) signingProps.load(signingPropsFile.inputStream())
 
+val hasReleaseSigning = listOf(
+    "KEYSTORE_FILE",
+    "KEYSTORE_PASSWORD",
+    "KEY_ALIAS",
+    "KEY_PASSWORD"
+).all {
+    !signingProps.getProperty(it).isNullOrBlank()
+}
+
 android {
     namespace = "df.root"
     compileSdk = 37
@@ -18,7 +27,7 @@ android {
 
     defaultConfig {
         applicationId = "df.root"
-        minSdk = 32
+        minSdk = 30
         targetSdk = 37
         versionCode = 407
         versionName = "4.7"
@@ -28,14 +37,18 @@ android {
         }
     }
 
-    signingConfigs {
+signingConfigs {
+    if (hasReleaseSigning) {
         create("release") {
-            storeFile = file(signingProps.getProperty("KEYSTORE_FILE"))
+            storeFile = rootProject.file(
+                signingProps.getProperty("KEYSTORE_FILE")
+            )
             storePassword = signingProps.getProperty("KEYSTORE_PASSWORD")
             keyAlias = signingProps.getProperty("KEY_ALIAS")
             keyPassword = signingProps.getProperty("KEY_PASSWORD")
         }
     }
+}
 
     buildTypes {
         debug {
@@ -43,12 +56,18 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
-            signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
+    if (hasReleaseSigning) {
+        signingConfig = signingConfigs.getByName("release")
     }
+
+    isMinifyEnabled = true
+    isShrinkResources = true
+    proguardFiles(
+        getDefaultProguardFile("proguard-android-optimize.txt"),
+        "proguard-rules.pro"
+    )
+  }
+}
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
