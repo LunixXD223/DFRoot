@@ -19,7 +19,7 @@
 
 #define eos(s) (s + strlen(s))
 
-static const char kCrashDump[] = "/apex/com.android.runtime/bin/crash_dump64";
+static const char kCrashDump[] = "/bin/crash_dump64";
 static char    *libcxx_ko_target;
 
 static int      g_encap_port;
